@@ -1,0 +1,696 @@
+
+meta:
+  engine: 4.1.0
+
+# =====================================================================
+#  Architeuthis-Dux-Variante · MX · Matrix mit Dioden · gespiegelt
+#
+#  Matrix: 6 Spalten x 4 Zeilen = 10 Pins für 21 Tasten
+#    Spalten C0..C5 = P21 P20 P19 P18 P15 P14
+#    Zeilen  R0..R3 = P8  P9  P10 P16
+#    ZMK: diode-direction = "col2row"
+#  Weitere Pins:
+#    nice!view  MOSI P2 · SCK P3 · CS P4
+#    Pointing   SDA P0 · SCL P1 · DR/INT P5 · MISO P6 · CS P7 (VIK oder PIM447)
+#    frei       P101 P102 P107
+#  Strom: Akku (JST PH) -> Schiebeschalter -> RAW, Reset-Taster an RST
+#
+#  Netznamen: linke Hälfte mit L_, rechte mit R_ davor.
+#  Dadurch können beide Hälften in einer KiCad-Datei liegen,
+#  ohne dass KiCad sie miteinander verbindet.
+# =====================================================================
+
+points:
+  mirror:
+    ref: matrix_inner_home
+    distance: 100
+  zones:
+    matrix:
+      anchor:
+        shift: [50, -100] # Fix KiCad placement
+      key:
+        spread: 19
+        padding: 19
+        origin: [0, -19]
+      columns:
+        pinky:
+          key:
+            splay: 15
+            column_net: C1
+          rows:
+            bottom.bind: [5, 2, 0, 0]
+            home.bind: [0, 12, 0, 0]
+            top.bind: [0, 10, 5, 0]
+        ring:
+          key:
+            stagger: 18
+            splay: -10
+            column_net: C2
+          rows:
+            bottom.bind: [0, 0, 2, 10]
+            home.bind: [5, 0, 5, 0]
+            top.bind: [0, 6, 0, 0]
+        middle:
+          key:
+            stagger: 19/3
+            splay: -5
+            column_net: C3
+          rows:
+            bottom.bind: [0, 10, 0, 5]
+            home.bind: 5
+            top.bind: [0, 0, 0, 0]
+        index:
+          key:
+            stagger: -19/3
+            splay: -5
+            column_net: C4
+          rows:
+            bottom.bind: [0, 5, 0, 0]
+            home.bind: [5, 0, 5, 0]
+            top.bind: [0, 0, 0, 6]
+        inner:
+          key:
+            stagger: -19/6
+            column_net: C5
+          rows:
+            bottom.bind: [5, 19, 20, 2]
+            home.bind: [0, 27, 0, 5]
+            top.bind: [0, 0, 5, 5]
+      rows:
+        bottom.row_net: R2
+        home.row_net: R1
+        top.row_net: R0
+
+    # Äußere Taste: Spalte C0, Zeile R1
+    outer:
+      anchor:
+        ref: matrix_pinky_home
+        shift: [-19, -9.5]
+      key:
+        column_net: C0
+        row_net: R1
+      columns:
+        col:
+          rows:
+            only:
+              bind: [0, 2, 0, 0]
+
+    # Makrotasten: Spalte C0, Zeilen R2 und R0 (freie Matrixplätze)
+    innermacro:
+      anchor:
+        ref: matrix_inner_bottom
+        shift: [19*1.25, 0]
+      key:
+        padding: 19
+        column_net: C0
+      columns:
+        col:
+          rows:
+            first.row_net: R2
+            second.row_net: R0
+
+    # Daumen: Zeile R3, Spalten C3..C5
+    thumb:
+      anchor:
+        ref: matrix_inner_bottom
+        shift: [-15, -22.5]
+      key:
+        spread: 19
+        padding: 19
+        origin: [-9.5, -10.5]
+        row_net: R3
+      columns:
+        first:
+          key:
+            column_net: C3
+          rows:
+            only.bind: [10, 1, 0, 70]
+        second:
+          key:
+            splay: -15
+            column_net: C4
+          rows:
+            only.bind: [0, 2, 0, 5]
+        third:
+          key:
+            splay: -15
+            column_net: C5
+          rows:
+            only.bind: [5, 0, 0, 5]
+
+outlines:
+  # =================================================================
+  #  Linke Hälfte (Originalpunkte)
+  # =================================================================
+  _raw_left:
+    - what: rectangle
+      where: -/^mirror_/         # alle Punkte, die NICHT mit mirror_ beginnen (Minus = Negation)
+      bound: true
+      size: [18, 17]
+      corner: 1
+    - what: rectangle            # Basisfläche
+      where:
+        ref: matrix_middle_home
+        shift: [12, -13]
+      size: [147, 100]
+  _l1:
+    - { what: outline, name: _raw_left, fillet: 3 }
+  _l2:
+    - { what: outline, name: _l1, fillet: 2 }
+  _l3:
+    - { what: outline, name: _l2, fillet: 1 }
+  bottom_left:
+    - { what: outline, name: _l3, fillet: 0.5 }
+
+  # =================================================================
+  #  Rechte Hälfte (gespiegelte Punkte)
+  # =================================================================
+  _raw_right:
+    - what: rectangle
+      where: /^mirror_/          # nur gespiegelte Punkte
+      bound: true                # bind links/rechts tauscht Ergogen automatisch
+      size: [18, 17]
+      corner: 1
+    - what: rectangle            # Basisfläche, gespiegelt
+      where:
+        ref: matrix_middle_home  # wird durch asym: clone zu mirror_matrix_middle_home
+        shift: [12, -13]          # x-Verschiebung wird automatisch gespiegelt
+      asym: clone
+      size: [147, 100]
+  _r1:
+    - { what: outline, name: _raw_right, fillet: 3 }
+  _r2:
+    - { what: outline, name: _r1, fillet: 2 }
+  _r3:
+    - { what: outline, name: _r2, fillet: 1 }
+  bottom_right:
+    - { what: outline, name: _r3, fillet: 0.5 }
+
+  # Beide Hälften zusammen, nur zur Ansicht
+  bottom_both:
+    - { what: outline, name: bottom_left }
+    - { what: outline, name: bottom_right, operation: stack }
+
+  # Vorschau: Platine, Tastenkappen und Bauteilflächen (nicht für die Fertigung)
+  preview_left:
+    - { what: outline, name: bottom_left }
+    - { what: rectangle, where: -/^mirror_/, size: [18, 18], operation: stack }
+    - { what: rectangle, where: { ref: matrix_middle_home, shift: [66, 20] }, size: [18, 33], operation: stack }
+    - { what: rectangle, where: { ref: matrix_middle_home, shift: [45, 26] }, size: [8, 6], operation: stack }
+    - { what: rectangle, where: { ref: matrix_middle_home, shift: [46, 35.5], rotate: 90 }, size: [3, 7], operation: stack }
+    - { what: rectangle, where: { ref: matrix_middle_home, shift: [36, 35.2] }, size: [4.7, 3.5], operation: stack }
+    - { what: rectangle, where: { ref: matrix_middle_home, shift: [0, -56] }, size: [12, 8], operation: stack }
+    - { what: rectangle, where: { ref: matrix_middle_home, shift: [0, -42] }, size: [13, 3], operation: stack }
+    - { what: rectangle, where: { ref: matrix_middle_home, shift: [-13, -40] }, size: [3.4, 2], operation: stack }
+    - { what: rectangle, where: { ref: matrix_middle_home, shift: [-13, -44] }, size: [3.4, 2], operation: stack }
+
+  # =================================================================
+  #  Schalterlöcher und Platten
+  # =================================================================
+  _key_slot_negative:
+    - what: rectangle
+      where: true                # beide Hälften; wird pro Platte zugeschnitten
+      size: 14                   # MX: 14 mm (war 13.8 für Choc)
+  _key_snap:
+    - { what: outline, name: _key_slot_negative, expand: 1.2 }
+    - { what: outline, name: _key_slot_negative, operation: subtract }
+
+  _prototype_plate_left:
+    - { what: outline, name: bottom_left }
+    - { what: outline, name: _key_slot_negative, operation: subtract }
+  _prototype_plate_right:
+    - { what: outline, name: bottom_right }
+    - { what: outline, name: _key_slot_negative, operation: subtract }
+
+  _mounting_plate_left:
+    - { what: outline, name: bottom_left, fillet: 5 }   # erst die Platine ...
+    - what: hull                 # ... dann mit der Hülle zuschneiden
+      operation: intersect
+      points:
+        - matrix_pinky_bottom
+        - matrix_pinky_home
+        - matrix_pinky_top
+        - matrix_ring_bottom
+        - matrix_ring_home
+        - matrix_ring_top
+        - matrix_middle_bottom
+        - matrix_middle_home
+        - matrix_middle_top
+        - matrix_index_bottom
+        - matrix_index_home
+        - matrix_index_top
+        - matrix_inner_bottom
+        - matrix_inner_home
+        - matrix_inner_top
+        - outer_col_only
+        - innermacro_col_first
+        - innermacro_col_second
+        - thumb_first_only
+        - thumb_second_only
+        - thumb_third_only
+      concavity: 50
+      expand: -0.5
+    - { what: outline, name: _key_slot_negative, operation: subtract }
+
+  _mounting_plate_right:
+    - { what: outline, name: bottom_right, fillet: 5 }   # erst die Platine ...
+    - what: hull                 # ... dann mit der Hülle zuschneiden
+      operation: intersect
+      points:                    # dieselben Punkte mit mirror_ davor
+        - mirror_matrix_pinky_bottom
+        - mirror_matrix_pinky_home
+        - mirror_matrix_pinky_top
+        - mirror_matrix_ring_bottom
+        - mirror_matrix_ring_home
+        - mirror_matrix_ring_top
+        - mirror_matrix_middle_bottom
+        - mirror_matrix_middle_home
+        - mirror_matrix_middle_top
+        - mirror_matrix_index_bottom
+        - mirror_matrix_index_home
+        - mirror_matrix_index_top
+        - mirror_matrix_inner_bottom
+        - mirror_matrix_inner_home
+        - mirror_matrix_inner_top
+        - mirror_outer_col_only
+        - mirror_innermacro_col_first
+        - mirror_innermacro_col_second
+        - mirror_thumb_first_only
+        - mirror_thumb_second_only
+        - mirror_thumb_third_only
+      concavity: 50
+      expand: -0.5
+    - { what: outline, name: _key_slot_negative, operation: subtract }
+
+  mounting_plates:               # beide Platten zur Ansicht
+    - { what: outline, name: _mounting_plate_left }
+    - { what: outline, name: _mounting_plate_right, operation: stack }
+
+pcbs:
+  # =================================================================
+  #  Linke Hälfte (für die Fertigung)
+  #  Hier stehen alle Footprint-Definitionen; die anderen Platinen
+  #  übernehmen sie per YAML-Anker (&name / *name).
+  # =================================================================
+  architeuthis_dux_left:
+    template: kicad8
+    outlines:
+      main:
+        outline: bottom_left
+    footprints:
+      # ---------------------------------------------------------------
+      #  Tasten
+      # ---------------------------------------------------------------
+      switches: &switches
+        what: ceoloide/switch_mx
+        where: -/^mirror_/
+        params:
+          from: "L_{{column_net}}"
+          to: "L_{{colrow}}"
+          include_corner_marks: true
+          include_keycap: true
+          keycap_height: 18
+          keycap_width: 18
+          reversible: false
+          hotswap: true
+          solder: true
+          mirror:                    # gilt nur für die rechte Hälfte
+            from: "R_{{column_net}}"
+            to: "R_{{colrow}}"
+
+      diodes: &diodes
+        what: ceoloide/diode_tht_sod123
+        where: -/^mirror_/
+        params:
+          side: B                    # Rückseite, wie die Hotswap-Sockel
+          from: "L_{{colrow}}"
+          to: "L_{{row_net}}"
+          include_tht: true
+          mirror:
+            from: "R_{{colrow}}"
+            to: "R_{{row_net}}"
+        adjust:
+          shift: [9, 0]           # unter der Schaltermitte, frei von Sockel und Pins
+          rotate: 90
+
+      # ---------------------------------------------------------------
+      #  Controller und Display
+      # ---------------------------------------------------------------
+      mcu: &mcu          # USB-Buchse zeigt zur oberen Kante
+        what: ceoloide/mcu_nice_nano
+        where:
+          ref: matrix_middle_home
+          shift: [66, 20]
+        asym: source
+        params:
+          reverse_mount: false
+          reversible: false
+          only_required_jumpers: true
+          RAW: L_RAW
+          GND: L_GND
+          RST: L_RST
+          VCC: L_VCC
+          P21: L_C0
+          P20: L_C1
+          P19: L_C2
+          P18: L_C3
+          P15: L_C4
+          P14: L_C5
+          P8: L_R0
+          P9: L_R1
+          P10: L_R2
+          P16: L_R3
+          P0: L_P0
+          P1: L_P1
+          P2: L_P2
+          P3: L_P3
+          P4: L_P4
+          P5: L_P5
+          P6: L_P6
+          P7: L_P7
+          P101: L_P101
+          P102: L_P102
+          P107: L_P107
+          mirror:
+            RAW: R_RAW
+            GND: R_GND
+            RST: R_RST
+            VCC: R_VCC
+            P21: R_C0
+            P20: R_C1
+            P19: R_C2
+            P18: R_C3
+            P15: R_C4
+            P14: R_C5
+            P8: R_R0
+            P9: R_R1
+            P10: R_R2
+            P16: R_R3
+            P0: R_P0
+            P1: R_P1
+            P2: R_P2
+            P3: R_P3
+            P4: R_P4
+            P5: R_P5
+            P6: R_P6
+            P7: R_P7
+            P101: R_P101
+            P102: R_P102
+            P107: R_P107
+
+      display: &display     # nice!view über dem Controller
+        what: ceoloide/display_nice_view
+        where:
+          ref: matrix_middle_home
+          shift: [65.7, 17.62]
+        asym: source
+        params:
+          side: F
+          include_labels: true
+          MOSI: L_P2
+          SCK: L_P3
+          CS: L_P4
+          VCC: L_VCC
+          GND: L_GND
+          mirror:
+            MOSI: R_P2
+            SCK: R_P3
+            CS: R_P4
+            VCC: R_VCC
+            GND: R_GND
+
+      # ---------------------------------------------------------------
+      #  Strom: Akku -> Schalter -> RAW, Reset-Taster
+      # ---------------------------------------------------------------
+      battery: &battery     # LiPo-Akku, JST PH 2.0
+        what: ceoloide/battery_connector_jst_ph_2
+        where:
+          ref: matrix_middle_home
+          shift: [0, -30]
+        asym: source
+        params:
+          side: B
+          BAT_P: L_BAT_P
+          BAT_N: L_GND
+          mirror:
+            BAT_P: R_BAT_P
+            BAT_N: R_GND
+      power_switch: &power_switch  # Schiebeschalter ragt über die obere Kante
+        what: ceoloide/power_switch_smd_side
+        where:
+          ref: matrix_middle_home
+          shift: [46, 35.5]
+        asym: source
+        params:
+          side: F
+          from: L_BAT_P
+          to: L_RAW
+          mirror:
+            from: R_BAT_P
+            to: R_RAW
+        adjust:
+          rotate: 90
+      reset_switch: &reset_switch  # Taster seitlich an der oberen Kante
+        what: ceoloide/reset_switch_smd_side
+        where:
+          ref: matrix_middle_home
+          shift: [30, 35.2]
+        asym: source
+        params:
+          side: F
+          from: L_GND
+          to: L_RST
+          mirror:
+            from: R_GND
+            to: R_RST
+
+      # ---------------------------------------------------------------
+      #  Pointing: PIM447 (5-Pin-Leiste)
+      # ---------------------------------------------------------------
+
+      pim447_header: &pim447_header  # VCC SDA SCL INT GND
+        what: custom/pin_header_1x05
+        where:
+          ref: matrix_middle_home
+          shift: [80, 0]
+          rotate: 90
+        asym: source
+        params:
+          side: F
+          label: PIM447
+          P1: L_VCC
+          P2: L_P0
+          P3: L_P1
+          P4: L_P5
+          P5: L_GND
+          mirror:
+            P1: R_VCC
+            P2: R_P0
+            P3: R_P1
+            P4: R_P5
+            P5: R_GND
+
+
+      # LEDs
+
+      rgb_status: &rgb_status
+        what: ceoloide/led_sk6812mini-e
+        where:
+          ref: matrix_middle_home
+          shift: [80, -15]
+          rotate: 90
+        asym: source
+        params:
+          side: F
+          P1: L_VCC
+          P2: L_RGB_STATUS_OUT
+          P3: L_GND
+          P4: L_RGB_DATA_IN
+          mirror:
+            P1: R_VCC
+            P2: R_RGB_STATUS_OUT
+            P3: R_GND
+            P4: R_RGB_DATA_IN
+
+      rgb_1: &rgb_1
+        what: ceoloide/led_sk6812mini-e
+        where:
+          ref: matrix_middle_home
+          shift: [60, -55]
+        asym: source
+        params:
+          side: B
+          P1: L_VCC
+          P2: L_RGB_1_OUT
+          P3: L_GND
+          P4: L_RGB_STATUS_OUT
+          mirror:
+            P1: R_VCC
+            P2: R_RGB_1_OUT
+            P3: R_GND
+            P4: R_RGB_STATUS_OUT
+
+      rgb_2: &rgb_2
+        what: ceoloide/led_sk6812mini-e
+        where:
+          ref: matrix_middle_home
+          shift: [-10, -25]
+        asym: source
+        params:
+          side: B
+          P1: L_VCC
+          P2: L_RGB_2_OUT
+          P3: L_GND
+          P4: L_RGB_1_OUT
+          mirror:
+            P1: R_VCC
+            P2: R_RGB_2_OUT
+            P3: R_GND
+            P4: R_RGB_1_OUT
+
+      rgb_3: &rgb_3
+        what: ceoloide/led_sk6812mini-e
+        where:
+          ref: matrix_middle_home
+          shift: [10, -25]
+        asym: source
+        params:
+          side: B
+          P1: L_VCC
+          P2: L_RGB_3_OUT
+          P3: L_GND
+          P4: L_RGB_2_OUT
+          mirror:
+            P1: R_VCC
+            P2: R_RGB_3_OUT
+            P3: R_GND
+            P4: R_RGB_2_OUT
+
+      rgb_4: &rgb_4
+        what: ceoloide/led_sk6812mini-e
+        where:
+          ref: matrix_middle_home
+          shift: [25, -25]
+        asym: source
+        params:
+          side: B
+          P1: L_VCC
+          P2: L_RGB_DATA_OUT
+          P3: L_GND
+          P4: L_RGB_3_OUT
+          mirror:
+            P1: R_VCC
+            P2: R_RGB_DATA_OUT
+            P3: R_GND
+            P4: R_RGB_3_OUT
+
+# =================================================================
+  #  Rechte Hälfte (für die Fertigung)
+  # =================================================================
+  architeuthis_dux_right:
+    template: kicad8
+    outlines:
+      main:
+        outline: bottom_right
+    footprints:
+      switches:
+        <<: *switches
+        where: /^mirror_/
+      diodes:
+        <<: *diodes
+        where: /^mirror_/
+      mcu:
+        <<: *mcu
+        asym: clone
+      display:
+        <<: *display
+        asym: clone
+      battery:
+        <<: *battery
+        asym: clone
+      power_switch:
+        <<: *power_switch
+        asym: clone
+      reset_switch:
+        <<: *reset_switch
+        asym: clone
+      pim447_header:
+        <<: *pim447_header
+        asym: clone
+      rgb_status:
+        <<: *rgb_status
+        asym: clone
+      rgb_1:
+        <<: *rgb_1
+        asym: clone
+      rgb_2:
+        <<: *rgb_2
+        asym: clone
+      rgb_3:
+        <<: *rgb_3
+        asym: clone
+      rgb_4:
+        <<: *rgb_4
+        asym: clone
+
+
+  # =================================================================
+  #  Beide Hälften in einer Datei (zum Ansehen und Bearbeiten)
+  # =================================================================
+  architeuthis_dux_both:
+    template: kicad8
+    outlines:
+      main:
+        outline: bottom_both
+    footprints:
+      switches:
+        <<: *switches
+        where: true
+      diodes:
+        <<: *diodes
+        where: true
+      mcu:
+        <<: *mcu
+        asym: both
+      display:
+        <<: *display
+        asym: both
+      battery:
+        <<: *battery
+        asym: both
+      power_switch:
+        <<: *power_switch
+        asym: both
+      reset_switch:
+        <<: *reset_switch
+        asym: both
+      pim447_header:
+        <<: *pim447_header
+        asym: both
+      rgb_status:
+        <<: *rgb_status
+        asym: both
+      rgb_1:
+        <<: *rgb_1
+        asym: both
+      rgb_2:
+        <<: *rgb_2
+        asym: both
+      rgb_3:
+        <<: *rgb_3
+        asym: both
+      rgb_4:
+        <<: *rgb_4
+        asym: both
+
+cases:
+  prototype_left:
+    - { what: outline, name: _prototype_plate_left, extrude: 3 }
+    - { what: outline, name: _key_snap, extrude: 1.6 + 5 }
+  prototype_right:
+    - { what: outline, name: _prototype_plate_right, extrude: 3 }
+    - { what: outline, name: _key_snap, extrude: 1.6 + 5 }
+  mounting_plate_left:
+    - { what: outline, name: _mounting_plate_left, extrude: 1.2 }
+  mounting_plate_right:
+    - { what: outline, name: _mounting_plate_right, extrude: 1.2 }
