@@ -20,4 +20,8 @@
 ---
 include:
   - board: nice_nano_v2
-    shield: donut_unibody
+    shield: donut_split_left
+  - board: nice_nano_v2
+    shield: donut_split_right
+  - board: nice_nano_v2
+    shield: settings_reset

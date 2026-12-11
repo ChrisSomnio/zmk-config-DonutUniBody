@@ -1,6 +1,0 @@
-if SHIELD_DONUT_UNIBODY
-            
-config ZMK_KEYBOARD_NAME
-    default "donut_unibody"
-
-endif
