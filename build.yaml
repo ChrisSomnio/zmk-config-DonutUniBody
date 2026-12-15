@@ -25,3 +25,8 @@ include:
     shield: donut_split_right
   - board: nice_nano_v2
     shield: settings_reset
+  - board: nice_nano_v2
+    shield: donut_split_right
+    snippet: zmk-usb-logging
+    cmake-args: -DCONFIG_PIM447_LOG_LEVEL_DBG=y -DCONFIG_LOG_PROCESS_THREAD_STARTUP_DELAY_MS=8000
+    artifact-name: donut_split_right_logging
