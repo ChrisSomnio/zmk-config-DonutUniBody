@@ -37,4 +37,22 @@
                     <&pro_micro 15 GPIO_ACTIVE_HIGH>,
                     <&pro_micro 14 GPIO_ACTIVE_HIGH>;
     };
+
+    // Trackball on the right half; events travel to the left (central) half via BLE.
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        trackball_split: trackball_split@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+        };
+    };
+
+    // Disabled here so the shared keymap can reference it; only the central enables it.
+    trackball_listener: trackball_listener {
+        compatible = "zmk,input-listener";
+        status = "disabled";
+        device = <&trackball_split>;
+    };
 };
