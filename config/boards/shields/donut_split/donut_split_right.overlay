@@ -30,7 +30,8 @@
     trackball: trackball@a {
         compatible = "pimoroni,pim447";
         reg = <0xa>;
-        int-gpios = <&pro_micro 5 GPIO_ACTIVE_LOW>;
+        // shortcut: polling instead of int-gpios (D5), because interrupt mode gives up when the
+        // trackball has no power yet at boot; switch back once its power-up timing is solved.
         poll-interval-ms = <15>;
     };
 };
